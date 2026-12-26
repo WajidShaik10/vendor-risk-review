@@ -1,0 +1,4 @@
+vendor_risk.db
+__pycache__/
+.DS_Store
+.claude/

@@ -1,0 +1,6 @@
+vendor_id,name,service,data_sensitivity
+V001,Larkfield Payroll Services,Payroll,High
+V002,Quillmark Analytics,Website analytics,Low
+V003,Harborlight Cloud Backup,Cloud backup,High
+V004,Tandem Ridge Couriers,Delivery,Medium
+V005,Pebblewick Chat,Customer chat,Medium

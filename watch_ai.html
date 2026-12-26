@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch the AI check a company</title>
+<style>
+  :root { --ink:#1c2430; --soft:#5b6675; --line:#d5dbe3; --page:#f3f5f8; --card:#fff; --go:#1f4fa3;
+          --good:#1d6b45; --bad:#a32f24; --wait:#80560a; --mark:#ffe08a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:24px 20px 48px; }
+  h1 { font-size:24px; margin:0 0 16px; }
+  h2 { font-size:18px; margin:0 0 4px; }
+  .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin-bottom:20px; }
+  label { font-size:14px; color:var(--soft); display:grid; gap:4px; }
+  select, button { font:inherit; padding:9px 12px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  button { background:var(--go); border-color:var(--go); color:#fff; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:default; }
+  :focus-visible { outline:3px solid #8fb0ea; outline-offset:2px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px; margin-bottom:16px; }
+  .note { color:var(--soft); font-size:14px; margin:0 0 12px; }
+  .rule { font-weight:600; margin:0 0 12px; }
+  .papers { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.55 ui-monospace,Menlo,monospace; }
+  .paper, .live { background:var(--page); border-radius:6px; padding:12px; }
+  .live { min-height:110px; }
+  mark { background:var(--mark); color:inherit; padding:1px 0; }
+  details { margin-top:12px; } summary { cursor:pointer; color:var(--go); }
+  details pre { margin-top:8px; }
+  .status { font-size:24px; font-weight:700; margin:0 0 6px; }
+  .MET, .yes { color:var(--good); } .NOT_MET, .no { color:var(--bad); } .UNCLEAR, .MISSING { color:var(--wait); }
+  p { margin:0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Watch the AI check a company</h1>
+  <div class="bar">
+    <label>Company <select id="company"></select></label>
+    <label>Safety rule <select id="rule"></select></label>
+    <button id="ask">Ask the AI</button>
+  </div>
+
+  <section>
+    <h2>1. What we send to the AI</h2>
+    <p class="note">One rule, and only this company's papers.</p>
+    <p class="rule" id="ruleText"></p>
+    <div class="papers" id="papers"></div>
+    <details><summary>Show the instructions we give the AI</summary><pre id="instructions"></pre></details>
+  </section>
+
+  <section>
+    <h2>2. The AI answers</h2>
+    <p class="note" id="progress" aria-live="polite">Press "Ask the AI" to start.</p>
+    <pre class="live" id="live"></pre>
+  </section>
+
+  <section>
+    <h2>3. Our code checks the answer</h2>
+    <div id="result" aria-live="polite"><p class="note">Nothing to check yet.</p></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const meaning = { MET:"The rule is followed", NOT_MET:"The rule is broken",
+                  UNCLEAR:"Too vague to decide", MISSING:"No proof found" };
+let papers = {};
+const query = () => `company=${$("company").value}&rule=${$("rule").value}`;
+
+function line(text, className = "") {
+  const p = document.createElement("p");
+  p.textContent = text; p.className = className;
+  $("result").append(p);
+}
+
+function showPapers(foundIn = "", quote = "") {
+  $("papers").replaceChildren(...Object.entries(papers).map(([code, text]) => {
+    const pre = document.createElement("pre");
+    pre.className = "paper";
+    const at = code === foundIn && quote ? text.indexOf(quote) : -1;
+    if (at < 0) pre.textContent = text;
+    else {
+      const mark = document.createElement("mark");
+      mark.textContent = quote;
+      pre.append(text.slice(0, at), mark, text.slice(at + quote.length));
+    }
+    pre.prepend(`PAPER ${code}\n\n`);
+    return pre;
+  }));
+}
+
+async function loadInput() {
+  const data = await (await fetch("/input?" + query())).json();
+  papers = data.papers;
+  $("ruleText").textContent = "Rule: " + data.rule;
+  $("instructions").textContent = data.instructions;
+  $("live").textContent = "";
+  $("progress").textContent = 'Press "Ask the AI" to start.';
+  $("result").replaceChildren(); line("Nothing to check yet.", "note");
+  showPapers();
+}
+
+function showResult(last) {
+  $("result").replaceChildren();
+  if (last.error) { line(last.error, "no"); return; }
+  const a = last.answer;
+  line(`${a.status}: ${meaning[a.status]}`, "status " + a.status);
+  if (a.quote) {
+    line(`Proof from ${a.document_id}: "${a.quote}"`);
+    line(last.real ? "Yes, this sentence is really in the paper. It is marked in part 1."
+                   : "No, this sentence is not in the paper. Do not trust this answer.",
+         last.real ? "yes" : "no");
+    if (last.real) showPapers(a.document_id, a.quote.trim());
+  } else if (a.status === "MISSING") line("The AI found no proof, so there is no sentence to check.");
+  else line("The AI gave no proof. Do not trust this answer.", "no");
+}
+
+async function ask() {
+  for (const id of ["ask", "company", "rule"]) $(id).disabled = true;
+  await loadInput();
+  $("progress").textContent = "The AI is reading the papers...";
+  try {
+    const reader = (await fetch("/ask?" + query())).body.getReader();
+    const decoder = new TextDecoder();
+    let waiting = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      waiting += decoder.decode(value, { stream: true });
+      const lines = waiting.split("\n");
+      waiting = lines.pop();
+      for (const text of lines) {
+        const message = JSON.parse(text);
+        if ("piece" in message) {
+          $("progress").textContent = "The AI is writing...";
+          $("live").textContent += message.piece;
+        } else { $("progress").textContent = "Finished."; showResult(message); }
+      }
+    }
+  } catch { showResult({ error: "The page lost its connection. Reload it and try again." }); }
+  for (const id of ["ask", "company", "rule"]) $(id).disabled = false;
+}
+
+(async () => {
+  const lists = await (await fetch("/lists")).json();
+  for (const [id, rows] of [["company", lists.companies], ["rule", lists.rules]])
+    for (const [code, name] of rows) $(id).add(new Option(name, code));
+  $("company").value = "V003"; $("rule").value = "C02";
+  $("company").onchange = $("rule").onchange = loadInput;
+  $("ask").onclick = ask;
+  loadInput();
+})();
+</script>
+</body>
+</html>

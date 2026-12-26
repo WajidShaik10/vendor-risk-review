@@ -1,0 +1,30 @@
+{
+  "Silverbirch Catering": {
+    "papers": {
+      "N201": "# Silverbirch Catering: Security Questionnaire\n\n## 1. Data protection\nGuest lists are encrypted while stored and while being sent.\n\n## 2. Access\nAll administrators, including outside contractors, must use multi-factor authentication.\n\n## 3. Incidents\nWe have a process for telling customers about incidents.\n\n## 4. Subprocessors\nOur subprocessors are Bramble Hosting and Osprey Mail.\n",
+      "N202": "# Silverbirch Catering: SOC 2 Type II Report Summary\n\n## 1. Scope\nSOC 2 Type II examination period: May 1, 2025 to April 30, 2026.\n\n## 2. Results\nException noted: 3 of 20 sampled guest list files were stored without encryption.\n\n## 3. Recovery\nThe latest disaster recovery test was completed on June 2, 2024.\n"
+    },
+    "answers": {
+      "C01": "NOT_MET",
+      "C02": "MET",
+      "C03": "MET",
+      "C04": "UNCLEAR",
+      "C05": "MET",
+      "C06": "NOT_MET"
+    }
+  },
+  "Foxglove Parking": {
+    "papers": {
+      "N203": "# Foxglove Parking: Security Questionnaire\n\n## 1. Data protection\nPlate numbers and payments are encrypted at rest and in transit.\n\n## 2. Access\nMulti-factor authentication is required for employee administrators. Contractor administrators do not have it yet.\n\n## 3. Incidents\nCustomers are notified within 10 days of a confirmed incident.\n",
+      "N204": "# Foxglove Parking: SOC 2 Type II Report Summary\n\n## 1. Scope\nSOC 2 Type II examination period: February 1, 2024 to January 31, 2025.\n\n## 2. Recovery\nA disaster recovery test was completed on October 5, 2026.\n"
+    },
+    "answers": {
+      "C01": "MET",
+      "C02": "NOT_MET",
+      "C03": "NOT_MET",
+      "C04": "NOT_MET",
+      "C05": "MISSING",
+      "C06": "MET"
+    }
+  }
+}

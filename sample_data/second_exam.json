@@ -1,0 +1,30 @@
+{
+  "Copperline Movers": {
+    "papers": {
+      "N101": "# Copperline Movers: Security Questionnaire\n\n## 1. Data protection\nCustomer addresses are encrypted in our database and during every transfer.\n\n## 2. Access\nAdministrators sign in with a password that changes every 90 days.\n\n## 3. Incidents\nAfter a confirmed incident, customers hear from us within two days.\n\n## 4. Subprocessors\nWe use Osprey Mail to send messages to customers.\n",
+      "N102": "# Copperline Movers: SOC 2 Type II Report Summary\n\n## 1. Scope\nSOC 2 Type II examination period: December 1, 2024 to November 30, 2025.\n\n## 2. Recovery\nThe auditor observed a completed disaster recovery test on February 11, 2026.\n"
+    },
+    "answers": {
+      "C01": "MET",
+      "C02": "UNCLEAR",
+      "C03": "NOT_MET",
+      "C04": "MET",
+      "C05": "MET",
+      "C06": "MET"
+    }
+  },
+  "Dovetail Translations": {
+    "papers": {
+      "N103": "# Dovetail Translations: Security Questionnaire\n\n## 1. Data protection\nDocuments are sent to translators by ordinary unencrypted email.\n\n## 2. Access\nEvery administrator, staff or contractor, uses multi-factor authentication.\n\n## 3. Incidents\nCustomers are told about confirmed incidents in our quarterly newsletter, up to 90 days later.\n\n## 4. Partners\nSome work is shared with outside partners.\n",
+      "N104": "# Dovetail Translations: Company Profile\n\n## 1. About us\nDovetail has served customers for eleven years.\n"
+    },
+    "answers": {
+      "C01": "NOT_MET",
+      "C02": "MET",
+      "C03": "MISSING",
+      "C04": "NOT_MET",
+      "C05": "UNCLEAR",
+      "C06": "MISSING"
+    }
+  }
+}
